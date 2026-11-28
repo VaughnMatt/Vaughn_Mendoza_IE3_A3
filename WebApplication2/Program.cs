@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using IE3_P1.Data;
 using Microsoft.Extensions.FileProviders;
+using IE3_P1.Repositories;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,25 +10,34 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<SqliteDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-//builder.Services.AddScoped<IStudentRepository, StudentRepository>();
+builder.Services.AddScoped<IStudentsRepository, StudentsRepository>();
 
 // Allow hard-wired pages (http://localhost:8000) to call the API regardless of origin.
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy => policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+// Learn more about configuring OpenAPI at Generate OpenAPI documents
+builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 
-
 var app = builder.Build();
+var connectionString =
+    app.Configuration.GetConnectionString("DefaultConnection");
+
+Console.WriteLine("DATABASE CONNECTION:");
+Console.WriteLine(connectionString);
+
+Console.WriteLine("APPLICATION DIRECTORY:");
+Console.WriteLine(Directory.GetCurrentDirectory());
+
+Console.WriteLine("DATABASE FULL PATH:");
+Console.WriteLine(Path.GetFullPath("elec.db"));
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
     app.UseSwaggerUI();
     app.UseSwagger();
 }
@@ -75,6 +85,6 @@ app.MapGet("/api/instructions", (IWebHostEnvironment env) =>
     return Results.Ok(files);
 });
 
-app.Run();
 
+app.Run();
 record InstructionFile(string Name, string Content);
